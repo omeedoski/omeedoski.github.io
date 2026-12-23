@@ -26,34 +26,48 @@ document.addEventListener("DOMContentLoaded", () => {
     type();
   }
 
-  // 4. Interactive DTC Quick Lookup (loaded from dtc-codes.json + SAE fallback decoder)
-  let dtcDb = {};
-  fetch("dtc-codes.json")
-    .then((res) => (res.ok ? res.json() : {}))
-    .then((data) => {
+  // 4. Multi-Brand Interactive DTC Quick Lookup (cached per JSON file)
+  const dtcCache = {};
+  const dtcBrand = document.getElementById("dtc-brand");
+  const dtcInput = document.getElementById("dtc-input");
+  const dtcBtn = document.getElementById("dtc-btn");
+  const dtcResult = document.getElementById("dtc-result");
+
+  const loadDtcDb = async (filePath) => {
+    if (dtcCache[filePath]) return dtcCache[filePath];
+    try {
+      const res = await fetch(filePath);
+      if (!res.ok) return {};
+      const data = await res.json();
+      const map = {};
+
       if (Array.isArray(data)) {
         if (data.length > 0) {
           const firstKeys = Object.keys(data[0]);
           if (firstKeys.length >= 2) {
-            dtcDb[firstKeys[0].trim().toUpperCase()] = firstKeys[1];
+            map[firstKeys[0].replace(/^"+|"+$/g, "").trim().toUpperCase()] = String(firstKeys[1]).trim();
           }
         }
         data.forEach((entry) => {
           const values = Object.values(entry);
           if (values.length >= 2 && values[0] && values[1]) {
-            const code = String(values[0]).trim().toUpperCase();
-            dtcDb[code] = String(values[1]).trim();
+            const cleanKey = String(values[0]).replace(/^"+|"+$/g, "").trim().toUpperCase();
+            map[cleanKey] = String(values[1]).trim();
           }
         });
       } else if (data && typeof data === "object") {
-        Object.keys(data).forEach((key) => {
-          dtcDb[key.trim().toUpperCase()] = String(data[key]).trim();
+        Object.keys(data).forEach((rawKey) => {
+          const cleanKey = rawKey.replace(/^"+|"+$/g, "").trim().toUpperCase();
+          map[cleanKey] = String(data[rawKey]).trim();
         });
       }
-    })
-    .catch(() => {
-      dtcDb = {};
-    });
+
+      dtcCache[filePath] = map;
+      return map;
+    } catch {
+      return {};
+    }
+  };
 
   const decodeStandardDtc = (code) => {
     const match = code.match(/^([PBCU])([0-3])([0-9A-F])([0-9A-F]{2})$/);
@@ -79,28 +93,32 @@ document.addEventListener("DOMContentLoaded", () => {
       "8": "Transmission",
       "9": "Transmission"
     };
-
     const subText = prefix === "P" && powertrainSub[digit3]
       ? ` · Subsystem: ${powertrainSub[digit3]}`
       : "";
 
-    return `Not in custom list yet. Standard decode → ${systems[prefix]} · ${scope}${subText}.`;
+    return `Not found in selected database. Standard decode → ${systems[prefix]} · ${scope}${subText}.`;
   };
 
-  const dtcInput = document.getElementById("dtc-input");
-  const dtcBtn = document.getElementById("dtc-btn");
-  const dtcResult = document.getElementById("dtc-result");
-
-  const runDtcLookup = () => {
+  const runDtcLookup = async () => {
     if (!dtcInput || !dtcResult) return;
     const code = dtcInput.value.trim().toUpperCase();
     if (!code) {
-      dtcResult.textContent = "Please enter a code (e.g. P0300, P1855, U0100, C0035, B1600).";
+      dtcResult.textContent = "Please enter a code (e.g. P0300, P1855, 00522).";
       return;
     }
 
-    if (dtcDb[code]) {
-      dtcResult.innerHTML = `<strong style="color:#14b8a6">${code}</strong>: ${dtcDb[code]}`;
+    const filePath = dtcBrand ? dtcBrand.value : "dtc-codes.json";
+    dtcResult.textContent = "Searching database...";
+    const db = await loadDtcDb(filePath);
+
+    // Match exact code, or BMW 4-digit format without leading P (e.g. P0100 -> 0100)
+    const lookupKey = db[code]
+      ? code
+      : (code.length === 5 && code.startsWith("P") && db[code.slice(1)] ? code.slice(1) : null);
+
+    if (lookupKey) {
+      dtcResult.innerHTML = `<strong style="color:#14b8a6">${code}</strong>: ${db[lookupKey]}`;
       return;
     }
 
@@ -108,7 +126,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (fallback) {
       dtcResult.innerHTML = `<strong style="color:#14b8a6">${code}</strong>: ${fallback}`;
     } else {
-      dtcResult.textContent = `"${code}" is not a valid 5-character OBD-II code format (e.g. P0300, U0100, B1600, C0035).`;
+      dtcResult.textContent = `"${code}" was not found in the selected database.`;
     }
   };
 
@@ -116,6 +134,12 @@ document.addEventListener("DOMContentLoaded", () => {
   if (dtcInput) {
     dtcInput.addEventListener("keydown", (e) => {
       if (e.key === "Enter") runDtcLookup();
+    });
+  }
+  if (dtcBrand) {
+    dtcBrand.addEventListener("change", () => {
+      loadDtcDb(dtcBrand.value);
+      if (dtcInput && dtcInput.value.trim()) runDtcLookup();
     });
   }
 
