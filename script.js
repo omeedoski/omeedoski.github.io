@@ -1,7 +1,9 @@
 document.addEventListener("DOMContentLoaded", () => {
   // 1. Dynamic copyright year
   const yearEl = document.getElementById("year");
-  if (yearEl) yearEl.textContent = new Date().getFullYear();
+  if (yearEl) {
+    yearEl.textContent = new Date().getFullYear();
+  }
 
   // 2. Smooth section fade-in
   const sections = document.querySelectorAll("section");
@@ -24,12 +26,30 @@ document.addEventListener("DOMContentLoaded", () => {
     type();
   }
 
-  // 4. Interactive DTC Quick Lookup (JSON database + SAE OBD-II fallback decoder)
+  // 4. Interactive DTC Quick Lookup (loaded from dtc-codes.json + SAE fallback decoder)
   let dtcDb = {};
   fetch("dtc-codes.json")
     .then((res) => (res.ok ? res.json() : {}))
     .then((data) => {
-      dtcDb = data;
+      if (Array.isArray(data)) {
+        if (data.length > 0) {
+          const firstKeys = Object.keys(data[0]);
+          if (firstKeys.length >= 2) {
+            dtcDb[firstKeys[0].trim().toUpperCase()] = firstKeys[1];
+          }
+        }
+        data.forEach((entry) => {
+          const values = Object.values(entry);
+          if (values.length >= 2 && values[0] && values[1]) {
+            const code = String(values[0]).trim().toUpperCase();
+            dtcDb[code] = String(values[1]).trim();
+          }
+        });
+      } else if (data && typeof data === "object") {
+        Object.keys(data).forEach((key) => {
+          dtcDb[key.trim().toUpperCase()] = String(data[key]).trim();
+        });
+      }
     })
     .catch(() => {
       dtcDb = {};
