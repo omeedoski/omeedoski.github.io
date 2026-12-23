@@ -1,158 +1,33 @@
-  <style>
-    :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --border: #334155;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #14b8a6;
-      --accent-hover: #0d9488;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-      padding: 2rem 1rem;
-    }
-    .container { max-width: 780px; margin: 0 auto; }
-    header {
-      text-align: center;
-      padding: 2.5rem 1.5rem;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      margin-bottom: 1.5rem;
-    }
-    .avatar {
-      width: 112px;
-      height: 112px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 3px solid var(--accent);
-      margin-bottom: 1rem;
-      background: #0f172a;
-    }
-    .badge {
-      display: inline-block;
-      background: rgba(20, 184, 166, 0.15);
-      color: var(--accent);
-      font-size: 0.78rem;
-      font-weight: 600;
-      padding: 0.25rem 0.85rem;
-      border-radius: 999px;
-      margin-bottom: 0.75rem;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
-    h1 { font-size: 1.95rem; margin-bottom: 0.35rem; }
-    .subtitle { color: var(--accent); font-size: 1.05rem; font-weight: 500; margin-bottom: 0.35rem; }
-    .location { color: var(--muted); font-size: 0.92rem; margin-bottom: 1.5rem; }
-    .actions { display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; }
-    .btn {
-      display: inline-block;
-      padding: 0.65rem 1.2rem;
-      border-radius: 8px;
-      font-weight: 600;
-      font-size: 0.9rem;
-      text-decoration: none;
-      transition: 0.2s;
-    }
-    .btn-primary { background: var(--accent); color: #0f172a; }
-    .btn-primary:hover { background: var(--accent-hover); color: #fff; }
-    .btn-secondary { border: 1px solid var(--border); color: var(--text); }
-    .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
-    section {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 1.75rem;
-      margin-bottom: 1.5rem;
-    }
-    h2 {
-      font-size: 1.2rem;
-      margin-bottom: 1rem;
-      color: var(--accent);
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 0.5rem;
-    }
-    p { color: #cbd5e1; margin-bottom: 0.75rem; }
-    p:last-child { margin-bottom: 0; }
-    ul { list-style: none; display: grid; gap: 0.65rem; }
-    li { color: #cbd5e1; padding-left: 1.25rem; position: relative; }
-    li::before { content: "▸"; color: var(--accent); position: absolute; left: 0; }
-    .cert-grid { display: grid; gap: 0.75rem; }
-    .cert-item {
-      padding: 0.85rem 1rem;
-      background: rgba(15, 23, 42, 0.55);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-    }
-    .cert-title { font-weight: 600; color: var(--text); font-size: 0.95rem; }
-    .cert-meta { font-size: 0.84rem; color: var(--muted); }
-    footer { text-align: center; color: var(--muted); font-size: 0.85rem; padding-top: 0.5rem; }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <header>
-      <img src="profile.jpg" alt="Omeed Amer Ismael" class="avatar" onerror="this.style.display='none'" />
-      <div><span class="badge">Duhok, Iraq</span></div>
-      <h1>Omeed Amer Ismael</h1>
-      <div class="subtitle">Service Center Team Leader · Ghabbour Al Kasid (GK Auto)</div>
-      <div class="location">Official Distributor of MG Motor Iraq · Also known as Omeed Abdi</div>
-      <div class="actions">
-        <a class="btn btn-primary" href="https://www.linkedin.com/in/omeed-abdi" target="_blank" rel="noopener">Connect on LinkedIn</a>
-        <a class="btn btn-secondary" href="Omeed_Amer_Ismael_CV.pdf" download>Download CV (PDF)</a>
-        <a class="btn btn-secondary" href="https://github.com/omeedoski" target="_blank" rel="noopener">GitHub Profile</a>
-      </div>
-    </header>
-
-    <section>
-      <h2>About</h2>
-      <p>
-        I am a Service Center Team Leader at <strong>Ghabbour Al Kasid (GK Auto)</strong> in Duhok, Iraq,
-        leading workshop diagnostics, mechanical repairs, warranty claim escalations, technical reporting,
-        and Vehicle Off Road (VOR) spare parts coordination for <strong>MG</strong> and <strong>JAC</strong> vehicles.
-      </p>
-      <p>
-        My work combines hands-on automotive technical expertise with structured operational tracking,
-        evidence-based warranty documentation, and workflow automation.
-      </p>
-    </section>
-
-    <section>
-      <h2>Core Specialties</h2>
-      <ul>
-        <li>Automotive diagnostics &amp; complex mechanical repair oversight (MG5, MG ZS, MG RX5 MCE, MG HS, JAC)</li>
-        <li>Warranty claim documentation, failure analysis, and technical support escalations</li>
-        <li>Vehicle Off Road (VOR) spare parts coordination &amp; workshop audit readiness</li>
-        <li>Workflow automation using PowerShell, VBA, and structured Excel tracking systems</li>
-      </ul>
-    </section>
-
     <section>
       <h2>Certifications &amp; Training</h2>
       <div class="cert-grid">
         <div class="cert-item">
-          <div class="cert-title">MG Motor Technical &amp; Diagnostics Training</div>
-          <div class="cert-meta">Ghabbour Al Kasid (GK Auto) · Iraq</div>
+          <div class="cert-title">Vehicle Anti-theft Immobilization Technical Training</div>
+          <div class="cert-meta">SAIC Motor International · Issued December 23, 2026 · Cert No.: MGVM261222014</div>
         </div>
         <div class="cert-item">
-          <div class="cert-title">Automotive Warranty &amp; Service Operations</div>
-          <div class="cert-meta">MG / JAC Authorized Service Center Experience</div>
+          <div class="cert-title">MG Technical Induction Training: Diagnosis &amp; SSNW Standard Process</div>
+          <div class="cert-meta">MG Motor Iraq · Issued February 2025</div>
         </div>
         <div class="cert-item">
-          <div class="cert-title">Workshop Leadership &amp; Graduate Mentorship</div>
-          <div class="cert-meta">Ghabbour Al Kasid (GK Auto) · Duhok, Iraq</div>
+          <div class="cert-title">MG Technical Training (ZS32 ICE &amp; Electrical Diagnosis)</div>
+          <div class="cert-meta">SAIC Motor · Issued October 2024</div>
+        </div>
+        <div class="cert-item">
+          <div class="cert-title">Agile Project Management Certification</div>
+          <div class="cert-meta">HP LIFE · Issued October 2024</div>
+        </div>
+        <div class="cert-item">
+          <div class="cert-title">Effective Leadership Certification</div>
+          <div class="cert-meta">HP LIFE · Issued September 2024 · ID: 4dbc377c-aaaa-449b-a04e-2212c36690a2</div>
+        </div>
+        <div class="cert-item">
+          <div class="cert-title">SAIC / MG Motor Academy — Completed OEM Technical Certifications</div>
+          <div class="cert-meta">AS-2025 Engine Specialized Course (L1-ST-HQ), AS-2025 MG Products &amp; R&amp;D Platforms (BO-HQ), 7DCT Disassembly &amp; Assembly, HS DCT360 Transmission, 1.5L DCVT Engine, MG GT, and New MG5 (AP31)</div>
+        </div>
+        <div class="cert-item">
+          <div class="cert-title">SAIC / MG Motor Academy — Powertrain, EV &amp; Model Curriculum</div>
+          <div class="cert-meta">6DCT, ZF 9AT, AISIN 6AT/8AT, CVT, 1.5L DVCT/G62/G64, 1.3T, 2.0T GL31, High-Voltage &amp; NEV (BEV/HEV/PHEV &amp; eHS EDU), MG RX8, MG HS, MG EHS, MG EZS, MG 7, MG 3, MG Whale</div>
         </div>
       </div>
     </section>
-
-    <footer>
-      &copy; 2026 Omeed Amer Ismael (Omeed Abdi) · Duhok, Iraq
-    </footer>
-  </div>
-</body>
-</html>
