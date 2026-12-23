@@ -10,7 +10,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // 3. Terminal typing effect
-  const statusLine = "status --role=\"SC Team Leader\" --warranty=\"Foton & JAC Iraq\" --stack=\"Diagnostics, PowerShell, VBA\"";
+  const statusLine = 'status --role="SC Team Leader" --warranty="Foton & JAC Iraq" --stack="Diagnostics, PowerShell, VBA"';
   const typedEl = document.getElementById("typed-output");
   if (typedEl) {
     let i = 0;
@@ -24,14 +24,47 @@ document.addEventListener("DOMContentLoaded", () => {
     type();
   }
 
-  // 4. Interactive DTC Quick Lookup
-  const dtcDb = {
-    P0300: "Random/Multiple Cylinder Misfire Detected — Check spark plugs, ignition coils, fuel pressure, vacuum leaks, and live misfire counters.",
-    P1855: "High-Speed Stall / Transmission Control Symptom (e.g. MG5) — Inspect live cranking RPM, swap main/fuel pump relays, check chassis grounds, and verify fuel pump prime.",
-    P0340: "Camshaft Position Sensor Circuit Malfunction — Verify sensor resistance, 5V reference/ground wiring, connector pins, and timing alignment.",
-    P0335: "Crankshaft Position Sensor Circuit Malfunction — Check crank signal on live data, harness continuity, and reluctor wheel condition.",
-    P0171: "System Too Lean (Bank 1) — Check intake/vacuum leaks, MAF/MAP readings, fuel trims (STFT/LTFT), and fuel pressure.",
-    U0100: "Lost Communication with ECM/PCM — Test CAN-H / CAN-L resistance (~60 ohms), power/ground feeds, and module connectors."
+  // 4. Interactive DTC Quick Lookup (JSON database + SAE OBD-II fallback decoder)
+  let dtcDb = {};
+  fetch("dtc-codes.json")
+    .then((res) => (res.ok ? res.json() : {}))
+    .then((data) => {
+      dtcDb = data;
+    })
+    .catch(() => {
+      dtcDb = {};
+    });
+
+  const decodeStandardDtc = (code) => {
+    const match = code.match(/^([PBCU])([0-3])([0-9A-F])([0-9A-F]{2})$/);
+    if (!match) return null;
+
+    const [, prefix, digit2, digit3] = match;
+    const systems = {
+      P: "Powertrain (Engine / Transmission)",
+      B: "Body (Airbag / BCM / HVAC / IMMO)",
+      C: "Chassis (ABS / ESP / Steering / TPMS)",
+      U: "Network / CAN Communication"
+    };
+    const scope = digit2 === "0" ? "Generic (SAE Standard)" : "Manufacturer-Specific (OEM)";
+    const powertrainSub = {
+      "0": "Fuel & Air Metering / Auxiliary Emissions",
+      "1": "Fuel & Air Metering",
+      "2": "Fuel & Air Metering (Injector Circuit)",
+      "3": "Ignition System / Misfire",
+      "4": "Auxiliary Emissions Controls",
+      "5": "Vehicle Speed & Idle Control",
+      "6": "Computer / ECM Output Circuits",
+      "7": "Transmission",
+      "8": "Transmission",
+      "9": "Transmission"
+    };
+
+    const subText = prefix === "P" && powertrainSub[digit3]
+      ? ` · Subsystem: ${powertrainSub[digit3]}`
+      : "";
+
+    return `Not in custom list yet. Standard decode → ${systems[prefix]} · ${scope}${subText}.`;
   };
 
   const dtcInput = document.getElementById("dtc-input");
@@ -42,13 +75,20 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!dtcInput || !dtcResult) return;
     const code = dtcInput.value.trim().toUpperCase();
     if (!code) {
-      dtcResult.textContent = "Please enter a code (e.g. P0300, P1855, U0100).";
+      dtcResult.textContent = "Please enter a code (e.g. P0300, P1855, U0100, C0035, B1600).";
       return;
     }
+
     if (dtcDb[code]) {
       dtcResult.innerHTML = `<strong style="color:#14b8a6">${code}</strong>: ${dtcDb[code]}`;
+      return;
+    }
+
+    const fallback = decodeStandardDtc(code);
+    if (fallback) {
+      dtcResult.innerHTML = `<strong style="color:#14b8a6">${code}</strong>: ${fallback}`;
     } else {
-      dtcResult.textContent = `${code} is not in the quick demo list yet. Try P0300, P1855, P0340, P0335, P0171, or U0100.`;
+      dtcResult.textContent = `"${code}" is not a valid 5-character OBD-II code format (e.g. P0300, U0100, B1600, C0035).`;
     }
   };
 
