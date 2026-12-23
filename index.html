@@ -1,57 +1,120 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Omeed Amer Ismael (Omeed Abdi) | Service Center Team Leader – GK Auto</title>
-  <meta name="description" content="Official portfolio of Omeed Amer Ismael (Omeed Abdi) — Service Center Team Leader at Ghabbour Al Kasid (GK Auto) in Duhok, Iraq. Specializing in MG & JAC diagnostics, warranty management, and workshop operations." />
-  <meta name="keywords" content="Omeed Amer Ismael, Omeed Abdi, omeedoski, GK Auto, Ghabbour Al Kasid, MG Motor Iraq, JAC, Duhok, Service Center Team Leader, Automotive Diagnostics, Warranty Management" />
-  <meta name="author" content="Omeed Amer Ismael" />
-  <link rel="canonical" href="https://omeedoski.github.io/" />
-
-  <!-- Open Graph / Social Sharing -->
-  <meta property="og:type" content="profile" />
-  <meta property="og:title" content="Omeed Amer Ismael (Omeed Abdi) | Service Center Team Leader" />
-  <meta property="og:description" content="Service Center Team Leader at Ghabbour Al Kasid (GK Auto) in Duhok, Iraq. Specializing in MG & JAC diagnostics, warranty management, and workshop operations." />
-  <meta property="og:url" content="https://omeedoski.github.io/" />
-
-  <!-- JSON-LD Structured Data for Search Engines & AI -->
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "Person",
-    "name": "Omeed Amer Ismael",
-    "alternateName": ["Omeed Abdi", "Omeed Amer Ismail", "omeedoski"],
-    "jobTitle": "Service Center Team Leader",
-    "worksFor": {
-      "@type": "Organization",
-      "name": "Ghabbour Al Kasid – GK Auto (MG Motor Iraq)"
-    },
-    "address": {
-      "@type": "PostalAddress",
-      "addressLocality": "Duhok",
-      "addressCountry": "IQ"
-    },
-    "url": "https://omeedoski.github.io/",
-    "sameAs": [
-      "https://www.linkedin.com/in/omeed-abdi",
-      "https://github.com/omeedoski"
-    ],
-    "knowsAbout": [
-      "Automotive Diagnostics",
-      "MG Motor Vehicles",
-      "JAC Vehicles",
-      "Warranty Claims Management",
-      "Vehicle Off Road (VOR) Parts Coordination",
-      "Workshop Operations",
-      "Outlook VBA & PowerShell Automation"
-    ]
-  }
-  </script>
-
   <style>
     :root {
       --bg: #0f172a;
       --card: #1e293b;
       --border: #334155;
-      --text: #f
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #14b8a6;
+      --accent-hover: #0d9488;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 2rem 1rem;
+    }
+    .container { max-width: 780px; margin: 0 auto; }
+    header {
+      text-align: center;
+      padding: 3rem 1.5rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      margin-bottom: 1.5rem;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(20, 184, 166, 0.15);
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.3rem 0.85rem;
+      border-radius: 999px;
+      margin-bottom: 1rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    h1 { font-size: 2rem; margin-bottom: 0.4rem; }
+    .subtitle { color: var(--accent); font-size: 1.1rem; font-weight: 500; margin-bottom: 0.4rem; }
+    .location { color: var(--muted); font-size: 0.95rem; margin-bottom: 1.5rem; }
+    .actions { display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; }
+    .btn {
+      display: inline-block;
+      padding: 0.65rem 1.25rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      text-decoration: none;
+      transition: 0.2s;
+    }
+    .btn-primary { background: var(--accent); color: #0f172a; }
+    .btn-primary:hover { background: var(--accent-hover); color: #fff; }
+    .btn-secondary { border: 1px solid var(--border); color: var(--text); }
+    .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+    section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.75rem;
+      margin-bottom: 1.5rem;
+    }
+    h2 {
+      font-size: 1.25rem;
+      margin-bottom: 1rem;
+      color: var(--accent);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.5rem;
+    }
+    p { color: #cbd5e1; margin-bottom: 0.75rem; }
+    p:last-child { margin-bottom: 0; }
+    ul { list-style: none; display: grid; gap: 0.6rem; }
+    li { color: #cbd5e1; padding-left: 1.25rem; position: relative; }
+    li::before { content: "▸"; color: var(--accent); position: absolute; left: 0; }
+    footer { text-align: center; color: var(--muted); font-size: 0.85rem; padding-top: 0.5rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">Duhok, Iraq</div>
+      <h1>Omeed Amer Ismael</h1>
+      <div class="subtitle">Service Center Team Leader · Ghabbour Al Kasid (GK Auto)</div>
+      <div class="location">Official Distributor of MG Motor Iraq · Also known as Omeed Abdi</div>
+      <div class="actions">
+        <a class="btn btn-primary" href="https://www.linkedin.com/in/omeed-abdi" target="_blank" rel="noopener">Connect on LinkedIn</a>
+        <a class="btn btn-secondary" href="https://github.com/omeedoski" target="_blank" rel="noopener">GitHub Profile</a>
+      </div>
+    </header>
+
+    <section>
+      <h2>About</h2>
+      <p>
+        I am a Service Center Team Leader at <strong>Ghabbour Al Kasid (GK Auto)</strong> in Duhok, Iraq,
+        leading workshop diagnostics, mechanical repairs, warranty claim escalations, technical reporting,
+        and Vehicle Off Road (VOR) spare parts coordination for <strong>MG</strong> and <strong>JAC</strong> vehicles.
+      </p>
+      <p>
+        My work combines hands-on automotive technical expertise with structured operational tracking,
+        evidence-based warranty documentation, and workflow automation.
+      </p>
+    </section>
+
+    <section>
+      <h2>Core Specialties</h2>
+      <ul>
+        <li>Automotive diagnostics &amp; complex mechanical repair oversight (MG5, MG ZS, MG RX5 MCE, MG HS, JAC)</li>
+        <li>Warranty claim documentation, failure analysis, and technical support escalations</li>
+        <li>Vehicle Off Road (VOR) spare parts coordination &amp; workshop audit readiness</li>
+        <li>Workflow automation using PowerShell, VBA, and structured Excel tracking systems</li>
+      </ul>
+    </section>
+
+    <footer>
+      &copy; 2026 Omeed Amer Ismael (Omeed Abdi) · Duhok, Iraq
+    </footer>
+  </div>
+</body>
+</html>
