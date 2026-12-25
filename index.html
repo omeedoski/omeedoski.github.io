@@ -137,6 +137,7 @@
           <h3>DTC Quick Lookup</h3>
           <p class="tool-desc">Select a database and enter a code (e.g. <code>P0300</code>, <code>P1855</code>, <code>00522</code>).</p>
           <select id="dtc-brand" class="brand-select" aria-label="Select vehicle database">
+            <option value="dtc/MG.json">MG (By Model)</option>
             <option value="dtc/General.json">Global / OBD-II + MG</option>
             <option value="dtc/BMW.json">BMW</option>
             <option value="dtc/Chrysler.json">Chrysler</option>
@@ -147,8 +148,11 @@
             <option value="dtc/Nissan.json">Nissan</option>
             <option value="dtc/Volkswagen.json">Volkswagen</option>
           </select>
+          <select id="mg-model" class="brand-select" aria-label="Select MG model">
+            <option value="">All MG Models</option>
+          </select>
           <div class="input-row">
-            <input type="text" id="dtc-input" placeholder="Enter DTC (e.g. P0300)" maxlength="8" />
+            <input type="text" id="dtc-input" placeholder="Enter DTC (e.g. P0300)" maxlength="12" />
             <button id="dtc-btn" class="btn btn-primary" type="button">Lookup</button>
           </div>
           <div id="dtc-result" class="tool-result">Enter a diagnostic trouble code to inspect a quick reference.</div>
@@ -237,5 +241,77 @@
   </div>
 
   <script src="script.js"></script>
+  <script>
+    (function () {
+      const brandSelect = document.getElementById("dtc-brand");
+      const modelSelect = document.getElementById("mg-model");
+      const inputEl = document.getElementById("dtc-input");
+      const btnEl = document.getElementById("dtc-btn");
+      const resultEl = document.getElementById("dtc-result");
+      let mgCache = null;
+
+      async function ensureMGLoaded() {
+        if (!mgCache) {
+          const res = await fetch("dtc/MG.json");
+          mgCache = await res.json();
+          modelSelect.innerHTML = '<option value="">All MG Models</option>';
+          Object.keys(mgCache).sort().forEach((model) => {
+            const opt = document.createElement("option");
+            opt.value = model;
+            opt.textContent = model;
+            modelSelect.appendChild(opt);
+          });
+        }
+        return mgCache;
+      }
+
+      async function toggleMGModelDropdown() {
+        if (brandSelect.value === "dtc/MG.json") {
+          modelSelect.style.display = "";
+          await ensureMGLoaded();
+        } else {
+          modelSelect.style.display = "none";
+        }
+      }
+
+      async function handleMGLookup(e) {
+        if (brandSelect.value !== "dtc/MG.json") return;
+        e.stopImmediatePropagation();
+
+        const code = inputEl.value.trim().toUpperCase();
+        if (!code) {
+          resultEl.textContent = "Please enter a DTC code.";
+          return;
+        }
+
+        const data = await ensureMGLoaded();
+        const selectedModel = modelSelect.value;
+
+        if (selectedModel) {
+          const desc = data[selectedModel]?.[code];
+          resultEl.textContent = desc
+            ? `${selectedModel} · ${code}: ${desc}`
+            : `${code} not found in ${selectedModel}.`;
+          return;
+        }
+
+        const matches = Object.entries(data)
+          .filter(([, codes]) => codes[code])
+          .map(([model, codes]) => `${model}: ${codes[code]}`);
+
+        resultEl.textContent = matches.length
+          ? matches.join(" | ")
+          : `${code} not found in MG database.`;
+      }
+
+      brandSelect.addEventListener("change", toggleMGModelDropdown);
+      btnEl.addEventListener("click", handleMGLookup, true);
+      inputEl.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") handleMGLookup(e);
+      }, true);
+
+      toggleMGModelDropdown();
+    })();
+  </script>
 </body>
 </html>
