@@ -137,7 +137,7 @@
           <h3>DTC Quick Lookup</h3>
           <p class="tool-desc">Select a database and enter a code (e.g. <code>P0300</code>, <code>P1855</code>, <code>00522</code>).</p>
           <select id="dtc-brand" class="brand-select" aria-label="Select vehicle database">
-            <option value="dtc/MG.json">MG (By Model)</option>
+            <option value="dtc/MG.json">MG / Roewe / Maxus</option>
             <option value="dtc/General.json">Global / OBD-II</option>
             <option value="dtc/BMW.json">BMW</option>
             <option value="dtc/Chrysler.json">Chrysler</option>
@@ -148,8 +148,8 @@
             <option value="dtc/Nissan.json">Nissan</option>
             <option value="dtc/Volkswagen.json">Volkswagen</option>
           </select>
-          <select id="mg-model" class="brand-select" aria-label="Select MG model">
-            <option value="">All MG Models</option>
+          <select id="mg-model" class="brand-select" aria-label="Select vehicle model">
+            <option value="">All Models</option>
           </select>
           <div class="input-row">
             <input type="text" id="dtc-input" placeholder="Enter DTC (e.g. P0300)" maxlength="12" />
@@ -250,39 +250,32 @@
       const resultEl = document.getElementById("dtc-result");
       let mgCache = null;
 
-      const MODEL_ORDER = [
-        "3", "4", "5", "6", "7", "8",
-        "GT", "ONE", "ZS", "HS", "HS MCE",
-        "RX5", "RX8", "RX9", "WHALE", "T60"
-      ];
-
-      function formatModelLabel(rawKey) {
-        return rawKey.replace(/^MG\s*/i, "").trim();
-      }
+      const BRAND_ORDER = ["MG", "Roewe", "Maxus"];
 
       async function ensureMGLoaded() {
         if (!mgCache) {
           const res = await fetch("dtc/MG.json");
           mgCache = await res.json();
-          modelSelect.innerHTML = '<option value="">All MG Models</option>';
 
-          const sortedKeys = Object.keys(mgCache).sort((a, b) => {
-            const labelA = formatModelLabel(a).toUpperCase();
-            const labelB = formatModelLabel(b).toUpperCase();
-            const idxA = MODEL_ORDER.indexOf(labelA);
-            const idxB = MODEL_ORDER.indexOf(labelB);
+          modelSelect.innerHTML = '<option value="">All Models</option>';
 
-            if (idxA !== -1 && idxB !== -1) return idxA - idxB;
-            if (idxA !== -1) return -1;
-            if (idxB !== -1) return 1;
-            return labelA.localeCompare(labelB);
-          });
+          const brands = [
+            ...BRAND_ORDER.filter((b) => mgCache[b]),
+            ...Object.keys(mgCache).filter((b) => !BRAND_ORDER.includes(b)).sort(),
+          ];
 
-          sortedKeys.forEach((model) => {
-            const opt = document.createElement("option");
-            opt.value = model;
-            opt.textContent = formatModelLabel(model);
-            modelSelect.appendChild(opt);
+          brands.forEach((brand) => {
+            const group = document.createElement("optgroup");
+            group.label = brand;
+
+            Object.keys(mgCache[brand]).forEach((model) => {
+              const opt = document.createElement("option");
+              opt.value = `${brand}::${model}`;
+              opt.textContent = model;
+              group.appendChild(opt);
+            });
+
+            modelSelect.appendChild(group);
           });
         }
         return mgCache;
@@ -297,6 +290,16 @@
         }
       }
 
+      function formatEntry(label, code, entry) {
+        if (!entry) return `${code} not found in ${label}.`;
+        const desc = typeof entry === "string" ? entry : (entry.description || "See manual");
+        const causes = typeof entry === "object" && Array.isArray(entry.causes) ? entry.causes : [];
+        const hint = causes.length
+          ? `<br><small>Possible causes: ${causes.join(" · ")}</small>`
+          : "";
+        return `<strong>${label} · ${code}:</strong> ${desc}${hint}`;
+      }
+
       async function handleMGLookup(e) {
         if (brandSelect.value !== "dtc/MG.json") return;
         e.stopImmediatePropagation();
@@ -308,24 +311,26 @@
         }
 
         const data = await ensureMGLoaded();
-        const selectedModel = modelSelect.value;
+        const selected = modelSelect.value;
 
-        if (selectedModel) {
-          const label = formatModelLabel(selectedModel);
-          const desc = data[selectedModel]?.[code];
-          resultEl.textContent = desc
-            ? `${label} · ${code}: ${desc}`
-            : `${code} not found in ${label}.`;
+        if (selected) {
+          const [brand, model] = selected.split("::");
+          const entry = data[brand]?.[model]?.[code];
+          resultEl.innerHTML = formatEntry(`${brand} ${model}`, code, entry);
           return;
         }
 
-        const matches = Object.entries(data)
-          .filter(([, codes]) => codes[code])
-          .map(([model, codes]) => `${formatModelLabel(model)}: ${codes[code]}`);
-
-        resultEl.textContent = matches.length
-          ? matches.join(" | ")
-          : `${code} not found in MG database.`;
+        const matches = [];
+        for (const [brand, models] of Object.entries(data)) {
+          for (const [model, codes] of Object.entries(models)) {
+            if (codes[code]) {
+              matches.push(formatEntry(`${brand} ${model}`, code, codes[code]));
+            }
+          }
+        }
+        resultEl.innerHTML = matches.length
+          ? matches.join("<hr>")
+          : `${code} not found in MG / Roewe / Maxus database.`;
       }
 
       brandSelect.addEventListener("change", toggleMGModelDropdown);
