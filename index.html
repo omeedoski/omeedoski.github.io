@@ -138,7 +138,7 @@
           <p class="tool-desc">Select a database and enter a code (e.g. <code>P0300</code>, <code>P1855</code>, <code>00522</code>).</p>
           <select id="dtc-brand" class="brand-select" aria-label="Select vehicle database">
             <option value="dtc/MG.json">MG (By Model)</option>
-            <option value="dtc/General.json">Global</option>
+            <option value="dtc/General.json">Global / OBD-II</option>
             <option value="dtc/BMW.json">BMW</option>
             <option value="dtc/Chrysler.json">Chrysler</option>
             <option value="dtc/Ford.json">Ford</option>
@@ -250,15 +250,38 @@
       const resultEl = document.getElementById("dtc-result");
       let mgCache = null;
 
+      const MODEL_ORDER = [
+        "3", "4", "5", "6", "7", "8",
+        "GT", "ONE", "ZS", "HS", "HS MCE",
+        "RX5", "RX8", "RX9", "WHALE", "T60"
+      ];
+
+      function formatModelLabel(rawKey) {
+        return rawKey.replace(/^MG\s*/i, "").trim();
+      }
+
       async function ensureMGLoaded() {
         if (!mgCache) {
           const res = await fetch("dtc/MG.json");
           mgCache = await res.json();
           modelSelect.innerHTML = '<option value="">All MG Models</option>';
-          Object.keys(mgCache).sort().forEach((model) => {
+
+          const sortedKeys = Object.keys(mgCache).sort((a, b) => {
+            const labelA = formatModelLabel(a).toUpperCase();
+            const labelB = formatModelLabel(b).toUpperCase();
+            const idxA = MODEL_ORDER.indexOf(labelA);
+            const idxB = MODEL_ORDER.indexOf(labelB);
+
+            if (idxA !== -1 && idxB !== -1) return idxA - idxB;
+            if (idxA !== -1) return -1;
+            if (idxB !== -1) return 1;
+            return labelA.localeCompare(labelB);
+          });
+
+          sortedKeys.forEach((model) => {
             const opt = document.createElement("option");
             opt.value = model;
-            opt.textContent = model;
+            opt.textContent = formatModelLabel(model);
             modelSelect.appendChild(opt);
           });
         }
@@ -288,16 +311,17 @@
         const selectedModel = modelSelect.value;
 
         if (selectedModel) {
+          const label = formatModelLabel(selectedModel);
           const desc = data[selectedModel]?.[code];
           resultEl.textContent = desc
-            ? `${selectedModel} · ${code}: ${desc}`
-            : `${code} not found in ${selectedModel}.`;
+            ? `${label} · ${code}: ${desc}`
+            : `${code} not found in ${label}.`;
           return;
         }
 
         const matches = Object.entries(data)
           .filter(([, codes]) => codes[code])
-          .map(([model, codes]) => `${model}: ${codes[code]}`);
+          .map(([model, codes]) => `${formatModelLabel(model)}: ${codes[code]}`);
 
         resultEl.textContent = matches.length
           ? matches.join(" | ")
