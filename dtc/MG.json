@@ -16608,7 +16608,7 @@
     "U3501": "Control Module Input Power \"A\" Circuit Low",
     "U3502": "Control Module Input Power \"A\" Circuit High"
   },
-  "Trouble Shooting For DTC mg T60 20180531": {
+  "T60": {
     "B1001-11": "Circuit short to ground Roof lamp Hide Side output Short to Ground",
     "B1002-12": "Circuit short to battery Roof lamp Low Side output Short to Ground",
     "B1003-11": "Circuit short to ground Reverse lamp output Short to Ground",
