@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Omeed Amer Ismael (Omeed Abdi) | Service Center Team Leader – GK Auto</title>
-  <meta name="description" content="Official technical portfolio of Omeed Amer Ismael (Omeed Abdi) — Service Center Team Leader at Ghabbour Al Kasid (GK Auto) in Duhok, Iraq. Specializing in MG, JAC, Foton, Hyundai & Kia diagnostics, Iraq warranty administration (Foton & JAC), and workflow automation." />
+  <meta name="description" content="Official technical portfolio of Omeed Amer Ismael (Omeed Abdi) — Service Center Team Leader at Ghabbour Al Kasid (GK Auto) in Duhok, Iraq. Specializing in MG, JAC, Foton, Hyundai & Kia diagnostics, Iraq Warranty Admin (Foton & JAC), and workflow automation." />
   <meta name="keywords" content="Omeed Amer Ismael, Omeed Abdi, omeedoski, GK Auto, Ghabbour Al Kasid, MG Motor Iraq, JAC, Foton, Hyundai, Kia, Iraq Warranty Admin, Duhok, Service Center Team Leader, Automotive Diagnostics, Warranty Management" />
   <meta name="author" content="Omeed Amer Ismael" />
   <link rel="canonical" href="https://omeedoski.github.io/" />
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=20261229d" />
 
   <!-- Open Graph / Social Sharing -->
   <meta property="og:type" content="profile" />
@@ -252,6 +252,57 @@
 
       const BRAND_ORDER = ["MG", "Roewe", "Maxus"];
 
+      const FTB_MAP = {
+        "00": "No subtype information",
+        "01": "General electrical failure",
+        "04": "System internal failure",
+        "05": "Programming / configuration failure",
+        "09": "Component failure",
+        "11": "Circuit short to ground",
+        "12": "Circuit short to battery",
+        "13": "Circuit open",
+        "14": "Circuit short to ground or open",
+        "15": "Circuit short to battery or open",
+        "16": "Circuit voltage below threshold",
+        "17": "Circuit voltage above threshold",
+        "18": "Circuit current below threshold",
+        "19": "Circuit current above threshold",
+        "1A": "Circuit resistance below threshold",
+        "1B": "Circuit resistance above threshold",
+        "1C": "Circuit voltage out of range",
+        "28": "Signal bias level out of range / zero adjustment",
+        "29": "Signal invalid",
+        "2A": "Signal stuck in range",
+        "31": "No signal",
+        "41": "General checksum failure",
+        "42": "General memory failure",
+        "46": "Calibration / parameter memory failure",
+        "49": "Internal electronic failure",
+        "4B": "Over temperature",
+        "51": "Not programmed",
+        "54": "Missing calibration",
+        "55": "Not configured",
+        "56": "Invalid / incompatible configuration",
+        "62": "Signal compare failure",
+        "64": "Signal plausibility failure",
+        "71": "Actuator stuck",
+        "72": "Actuator stuck open",
+        "73": "Actuator stuck closed",
+        "76": "Wrong mounting position",
+        "78": "Alignment or adjustment incorrect",
+        "81": "Invalid serial data received",
+        "82": "Alive / sequence counter incorrect",
+        "83": "Checksum calculation incorrect",
+        "86": "Signal invalid (bus)",
+        "87": "Missing message (CAN/LIN timeout)",
+        "88": "Bus off",
+        "91": "Parametric",
+        "92": "Performance or incorrect operation",
+        "96": "Component internal failure",
+        "97": "Component obstructed or blocked",
+        "98": "Component or system over temperature"
+      };
+
       function escapeHtml(str) {
         return String(str)
           .replace(/&/g, "&amp;")
@@ -260,13 +311,18 @@
           .replace(/"/g, "&quot;");
       }
 
+      function decodeFtb(code) {
+        if (!code || code.length !== 7) return "";
+        const byte = code.slice(5, 7).toUpperCase();
+        return FTB_MAP[byte] ? `FTB ${byte}: ${FTB_MAP[byte]}` : "";
+      }
+
       async function ensureMGLoaded() {
         if (!mgCache) {
-          const res = await fetch("dtc/MG.json");
+          const res = await fetch("dtc/MG.json?v=20261229d", { cache: "no-store" });
           mgCache = await res.json();
 
           modelSelect.innerHTML = '<option value="">All Models</option>';
-
           const brands = [
             ...BRAND_ORDER.filter((b) => mgCache[b]),
             ...Object.keys(mgCache).filter((b) => !BRAND_ORDER.includes(b)).sort(),
@@ -275,14 +331,12 @@
           brands.forEach((brand) => {
             const group = document.createElement("optgroup");
             group.label = brand;
-
             Object.keys(mgCache[brand]).forEach((model) => {
               const opt = document.createElement("option");
               opt.value = `${brand}::${model}`;
               opt.textContent = model;
               group.appendChild(opt);
             });
-
             modelSelect.appendChild(group);
           });
         }
@@ -291,7 +345,7 @@
 
       async function toggleMGModelDropdown() {
         if (brandSelect.value === "dtc/MG.json") {
-          modelSelect.style.display = "";
+          modelSelect.style.display = "block";
           await ensureMGLoaded();
         } else {
           modelSelect.style.display = "none";
@@ -302,10 +356,12 @@
         if (!entry) return `${escapeHtml(code)} not found in ${escapeHtml(label)}.`;
         const desc = typeof entry === "string" ? entry : (entry.description || "See manual");
         const causes = typeof entry === "object" && Array.isArray(entry.causes) ? entry.causes : [];
+        const ftbHint = decodeFtb(code);
+        const ftbTag = ftbHint ? ` <span class="ftb-pill">${escapeHtml(ftbHint)}</span>` : "";
         const hint = causes.length
           ? `<br><small>Possible causes: ${causes.map(escapeHtml).join(" · ")}</small>`
           : "";
-        return `<strong>${escapeHtml(label)} · ${escapeHtml(code)}:</strong> ${escapeHtml(desc)}${hint}`;
+        return `<div class="dtc-entry"><strong>${escapeHtml(label)} · ${escapeHtml(code)}:</strong> ${escapeHtml(desc)}${ftbTag}${hint}</div>`;
       }
 
       function findMatchingCodes(codesObj, query) {
@@ -314,6 +370,30 @@
           return Object.entries(codesObj).filter(([k]) => k.startsWith(query));
         }
         return [];
+      }
+
+      function renderMatches(query, htmlList, totalFound, shownCount) {
+        const meta = `<div class="result-meta">
+          <span>Showing ${shownCount} of ${totalFound} match${totalFound === 1 ? "" : "es"} for <code>${escapeHtml(query)}</code></span>
+          <button type="button" class="copy-btn" id="dtc-copy-btn">Copy</button>
+        </div>`;
+        resultEl.innerHTML = meta + htmlList.join("<hr>");
+
+        const copyBtn = document.getElementById("dtc-copy-btn");
+        if (copyBtn) {
+          copyBtn.addEventListener("click", async () => {
+            const plain = Array.from(resultEl.querySelectorAll(".dtc-entry"))
+              .map((el) => el.innerText.trim())
+              .join("\n\n");
+            try {
+              await navigator.clipboard.writeText(plain);
+              copyBtn.textContent = "Copied!";
+              setTimeout(() => (copyBtn.textContent = "Copy"), 1500);
+            } catch {
+              copyBtn.textContent = "Copy failed";
+            }
+          });
+        }
       }
 
       async function handleMGLookup(e) {
@@ -333,9 +413,12 @@
           const [brand, model] = selected.split("::");
           const codesObj = data[brand]?.[model] || {};
           const hits = findMatchingCodes(codesObj, code);
-          resultEl.innerHTML = hits.length
-            ? hits.map(([k, v]) => formatEntry(`${brand} ${model}`, k, v)).join("<hr>")
-            : `${escapeHtml(code)} not found in ${escapeHtml(brand)} ${escapeHtml(model)}.`;
+          if (!hits.length) {
+            resultEl.textContent = `${code} not found in ${brand} ${model}.`;
+            return;
+          }
+          const shown = hits.slice(0, 15).map(([k, v]) => formatEntry(`${brand} ${model}`, k, v));
+          renderMatches(code, shown, hits.length, shown.length);
           return;
         }
 
@@ -347,9 +430,12 @@
             }
           }
         }
-        resultEl.innerHTML = matches.length
-          ? matches.slice(0, 15).join("<hr>")
-          : `${escapeHtml(code)} not found in MG / Roewe / Maxus database.`;
+        if (!matches.length) {
+          resultEl.textContent = `${code} not found in MG / Roewe / Maxus database.`;
+          return;
+        }
+        const shown = matches.slice(0, 15);
+        renderMatches(code, shown, matches.length, shown.length);
       }
 
       brandSelect.addEventListener("change", toggleMGModelDropdown);
