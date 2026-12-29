@@ -33,7 +33,10 @@ document.addEventListener("DOMContentLoaded", () => {
   const dtcBtn = document.getElementById("dtc-btn");
   const dtcResult = document.getElementById("dtc-result");
 
+  const normalizeCode = (raw) => String(raw || "").trim().toUpperCase().replace(/[\s-]/g, "");
+
   const loadDtcDb = async (filePath) => {
+    if (filePath === "dtc/MG.json") return {};
     if (dtcCache[filePath]) return dtcCache[filePath];
     try {
       const res = await fetch(filePath);
@@ -102,7 +105,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const runDtcLookup = async () => {
     if (!dtcInput || !dtcResult) return;
-    const code = dtcInput.value.trim().toUpperCase();
+    if (dtcBrand && dtcBrand.value === "dtc/MG.json") return;
+
+    const code = normalizeCode(dtcInput.value);
     if (!code) {
       dtcResult.textContent = "Please enter a code (e.g. P0300, P1855, 00522).";
       return;
@@ -138,8 +143,9 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   if (dtcBrand) {
     dtcBrand.addEventListener("change", () => {
+      if (dtcBrand.value === "dtc/MG.json") return;
       loadDtcDb(dtcBrand.value);
-      if (dtcInput && dtcInput.value.trim()) runDtcLookup();
+      if (dtcInput && normalizeCode(dtcInput.value)) runDtcLookup();
     });
   }
 
