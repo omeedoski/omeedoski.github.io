@@ -135,7 +135,7 @@
       <div class="tools-grid">
         <div class="tool-box">
           <h3>DTC Quick Lookup</h3>
-          <p class="tool-desc">Select a database and enter a code (e.g. <code>P0300</code>, <code>P1855</code>, <code>00522</code>).</p>
+          <p class="tool-desc">Select a database and enter a base or full FTB code (e.g. <code>P1202</code>, <code>P120200</code>, <code>P1855</code>).</p>
           <select id="dtc-brand" class="brand-select" aria-label="Select vehicle database">
             <option value="dtc/MG.json">MG / Roewe / Maxus</option>
             <option value="dtc/General.json">Global / OBD-II</option>
@@ -152,10 +152,10 @@
             <option value="">All Models</option>
           </select>
           <div class="input-row">
-            <input type="text" id="dtc-input" placeholder="Enter DTC (e.g. P0300)" maxlength="12" />
+            <input type="text" id="dtc-input" placeholder="Enter DTC / FTB (e.g. P1202 or P120200)" maxlength="12" />
             <button id="dtc-btn" class="btn btn-primary" type="button">Lookup</button>
           </div>
-          <div id="dtc-result" class="tool-result">Enter a diagnostic trouble code to inspect a quick reference.</div>
+          <div id="dtc-result" class="tool-result">Enter a diagnostic trouble code to inspect descriptions and possible causes.</div>
         </div>
 
         <div class="tool-box">
@@ -252,6 +252,14 @@
 
       const BRAND_ORDER = ["MG", "Roewe", "Maxus"];
 
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
       async function ensureMGLoaded() {
         if (!mgCache) {
           const res = await fetch("dtc/MG.json");
@@ -291,20 +299,28 @@
       }
 
       function formatEntry(label, code, entry) {
-        if (!entry) return `${code} not found in ${label}.`;
+        if (!entry) return `${escapeHtml(code)} not found in ${escapeHtml(label)}.`;
         const desc = typeof entry === "string" ? entry : (entry.description || "See manual");
         const causes = typeof entry === "object" && Array.isArray(entry.causes) ? entry.causes : [];
         const hint = causes.length
-          ? `<br><small>Possible causes: ${causes.join(" · ")}</small>`
+          ? `<br><small>Possible causes: ${causes.map(escapeHtml).join(" · ")}</small>`
           : "";
-        return `<strong>${label} · ${code}:</strong> ${desc}${hint}`;
+        return `<strong>${escapeHtml(label)} · ${escapeHtml(code)}:</strong> ${escapeHtml(desc)}${hint}`;
+      }
+
+      function findMatchingCodes(codesObj, query) {
+        if (codesObj[query]) return [[query, codesObj[query]]];
+        if (query.length === 5) {
+          return Object.entries(codesObj).filter(([k]) => k.startsWith(query));
+        }
+        return [];
       }
 
       async function handleMGLookup(e) {
         if (brandSelect.value !== "dtc/MG.json") return;
         e.stopImmediatePropagation();
 
-        const code = inputEl.value.trim().toUpperCase();
+        const code = inputEl.value.trim().toUpperCase().replace(/[\s-]/g, "");
         if (!code) {
           resultEl.textContent = "Please enter a DTC code.";
           return;
@@ -315,22 +331,25 @@
 
         if (selected) {
           const [brand, model] = selected.split("::");
-          const entry = data[brand]?.[model]?.[code];
-          resultEl.innerHTML = formatEntry(`${brand} ${model}`, code, entry);
+          const codesObj = data[brand]?.[model] || {};
+          const hits = findMatchingCodes(codesObj, code);
+          resultEl.innerHTML = hits.length
+            ? hits.map(([k, v]) => formatEntry(`${brand} ${model}`, k, v)).join("<hr>")
+            : `${escapeHtml(code)} not found in ${escapeHtml(brand)} ${escapeHtml(model)}.`;
           return;
         }
 
         const matches = [];
         for (const [brand, models] of Object.entries(data)) {
-          for (const [model, codes] of Object.entries(models)) {
-            if (codes[code]) {
-              matches.push(formatEntry(`${brand} ${model}`, code, codes[code]));
+          for (const [model, codesObj] of Object.entries(models)) {
+            for (const [k, v] of findMatchingCodes(codesObj, code)) {
+              matches.push(formatEntry(`${brand} ${model}`, k, v));
             }
           }
         }
         resultEl.innerHTML = matches.length
-          ? matches.join("<hr>")
-          : `${code} not found in MG / Roewe / Maxus database.`;
+          ? matches.slice(0, 15).join("<hr>")
+          : `${escapeHtml(code)} not found in MG / Roewe / Maxus database.`;
       }
 
       brandSelect.addEventListener("change", toggleMGModelDropdown);
